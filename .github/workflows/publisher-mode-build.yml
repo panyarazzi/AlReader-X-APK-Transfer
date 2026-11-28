@@ -10,6 +10,7 @@ on:
       - 'smali_classes*/**'
       - 'res/**'
       - 'assets/**'
+      - 'epub-engine/**'
       - 'lib/**'
       - 'unknown/**'
       - 'apktool.yml'
