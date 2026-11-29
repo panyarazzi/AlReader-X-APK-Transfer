@@ -547,7 +547,7 @@ jobs:
           retention-days: 7
 
       - name: Upload signed test APK
-        if: always() && steps.sign_test_apk.outcome == 'success()'
+        if: always() && steps.sign_test_apk.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: AlReaderX-PublisherMode-1.33-signed-test
