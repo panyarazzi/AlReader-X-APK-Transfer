@@ -278,134 +278,8 @@
     .locals 9
 
     .line 1
-    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+    invoke-direct {p0}, Lcom/neverland/viscomp/dialogs/MenuButton;->reloadIconTypeface()V
 
-    .line 2
-    .line 3
-    const/16 v1, 0x1a
-
-    .line 4
-    .line 5
-    const v2, 0x7f090001
-
-    .line 6
-    .line 7
-    .line 8
-    if-lt v0, v1, :cond_0
-
-    .line 9
-    .line 10
-    sget-object v0, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
-
-    .line 11
-    .line 12
-    if-nez v0, :cond_0
-
-    .line 13
-    .line 14
-    :try_start_0
-    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
-
-    .line 15
-    .line 16
-    .line 17
-    move-result-object v0
-
-    .line 18
-    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
-
-    .line 19
-    .line 20
-    .line 21
-    move-result-object v0
-
-    .line 22
-    invoke-static {v0, v2}, Lcom/neverland/utils/u;->a(Landroid/content/res/Resources;I)Landroid/graphics/Typeface;
-
-    .line 23
-    .line 24
-    .line 25
-    move-result-object v0
-
-    .line 26
-    sput-object v0, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-
-    .line 27
-    .line 28
-    goto :goto_0
-
-    .line 29
-    :catch_0
-    move-exception v0
-
-    .line 30
-    invoke-virtual {v0}, Ljava/lang/Throwable;->printStackTrace()V
-
-    .line 31
-    .line 32
-    .line 33
-    :cond_0
-    :goto_0
-    sget-object v0, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
-
-    .line 34
-    .line 35
-    if-nez v0, :cond_1
-
-    .line 36
-    .line 37
-    :try_start_1
-    sget-object v0, Lcom/neverland/mainApp;->main_context:Landroid/content/Context;
-
-    .line 38
-    .line 39
-    invoke-static {v0, v2}, Landroidx/core/content/res/ResourcesCompat;->getFont(Landroid/content/Context;I)Landroid/graphics/Typeface;
-
-    .line 40
-    .line 41
-    .line 42
-    move-result-object v0
-
-    .line 43
-    sput-object v0, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
-    :try_end_1
-    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_1
-
-    .line 44
-    .line 45
-    goto :goto_1
-
-    .line 46
-    :catch_1
-    move-exception v0
-
-    .line 47
-    invoke-virtual {v0}, Ljava/lang/Throwable;->printStackTrace()V
-
-    .line 48
-    .line 49
-    .line 50
-    :cond_1
-    :goto_1
-    sget-object v0, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
-
-    .line 51
-    .line 52
-    const/4 v1, 0x0
-
-    .line 53
-    if-eqz v0, :cond_2
-
-    .line 54
-    .line 55
-    invoke-virtual {p0, v0, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
-
-    .line 56
-    .line 57
-    .line 58
-    :cond_2
     invoke-virtual {p0}, Landroid/widget/TextView;->getHint()Ljava/lang/CharSequence;
 
     .line 59
@@ -818,6 +692,45 @@
     return-void
 .end method
 
+.method private reloadIconTypeface()V
+    .locals 2
+
+    const v0, 0x7f090001
+
+    :try_start_0
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    invoke-static {v1, v0}, Landroidx/core/content/res/ResourcesCompat;->getFont(Landroid/content/Context;I)Landroid/graphics/Typeface;
+
+    move-result-object v0
+
+    sput-object v0, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    goto :goto_0
+
+    :catch_0
+    move-exception v0
+
+    invoke-virtual {v0}, Ljava/lang/Throwable;->printStackTrace()V
+
+    :goto_0
+    sget-object v0, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
+
+    if-eqz v0, :cond_0
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p0, v0, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
+
+    :cond_0
+    return-void
+.end method
+
+
 .method private static initStatic()V
     .locals 7
 
@@ -1105,6 +1018,17 @@
 
 
 # virtual methods
+.method protected onConfigurationChanged(Landroid/content/res/Configuration;)V
+    .locals 0
+
+    invoke-super {p0, p1}, Landroidx/appcompat/widget/AppCompatButton;->onConfigurationChanged(Landroid/content/res/Configuration;)V
+
+    invoke-direct {p0}, Lcom/neverland/viscomp/dialogs/MenuButton;->reloadIconTypeface()V
+
+    return-void
+.end method
+
+
 .method protected onDraw(Landroid/graphics/Canvas;)V
     .locals 16
 
