@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/publisher-mode-rebased-1.33
+      - feature/device-ui-font-icon-fix-rebased
     paths:
       - 'smali/**'
       - 'smali_classes*/**'
