@@ -73,6 +73,7 @@ jobs:
           java -Xmx4g -jar apktool_3.0.3.jar b . -o dist/AlReaderX-PublisherMode-1.33-unsigned.apk
 
       - name: Sign test APK with a run-scoped test certificate
+        id: sign_test_apk
         shell: bash
         run: |
           set -euo pipefail
@@ -546,10 +547,10 @@ jobs:
           retention-days: 7
 
       - name: Upload signed test APK
-        if: success()
+        if: always() && steps.sign_test_apk.outcome == 'success()'
         uses: actions/upload-artifact@v4
         with:
           name: AlReaderX-PublisherMode-1.33-signed-test
           path: dist/AlReaderX-PublisherMode-1.33-test.apk
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 7
