@@ -14,6 +14,8 @@
 
 .field private static final paint:Landroid/graphics/Paint;
 
+.field private static diagnosticShown:Z = false
+
 .field private static savedHeight:I = 0x0
 
 .field private static savedIconHeight:I = 0x0
@@ -766,6 +768,77 @@
     invoke-virtual {p0, v0, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
 
     :cond_2
+    invoke-direct {p0}, Lcom/neverland/viscomp/dialogs/MenuButton;->showIconFontDiagnostic()V
+    return-void
+.end method
+
+.method private showIconFontDiagnostic()V
+    .locals 6
+
+    sget-boolean v0, Lcom/neverland/viscomp/dialogs/MenuButton;->diagnosticShown:Z
+    if-nez v0, :done
+    const/4 v0, 0x1
+    sput-boolean v0, Lcom/neverland/viscomp/dialogs/MenuButton;->diagnosticShown:Z
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    const-string v1, "IconFont"
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    sget-object v1, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
+    if-eqz v1, :font_missing
+    const-string v2, " loaded=1"
+    goto :font_append
+    :font_missing
+    const-string v2, " loaded=0"
+    :font_append
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0}, Landroid/widget/TextView;->getTypeface()Landroid/graphics/Typeface;
+    move-result-object v2
+    if-ne v1, v2, :tv_no
+    const-string v2, " tv=1"
+    goto :tv_append
+    :tv_no
+    const-string v2, " tv=0"
+    :tv_append
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    sget-object v2, Lcom/neverland/viscomp/dialogs/MenuButton;->paint:Landroid/graphics/Paint;
+    invoke-virtual {v2}, Landroid/graphics/Paint;->getTypeface()Landroid/graphics/Typeface;
+    move-result-object v3
+    if-ne v1, v3, :paint_no
+    const-string v3, " paint=1"
+    goto :paint_append
+    :paint_no
+    const-string v3, " paint=0"
+    :paint_append
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0}, Landroid/widget/TextView;->getPaint()Landroid/text/TextPaint;
+    move-result-object v3
+    const-string v4, ""
+    invoke-virtual {v3, v4}, Landroid/graphics/Paint;->hasGlyph(Ljava/lang/String;)Z
+    move-result v3
+    const-string v4, " textGlyph="
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, v4}, Landroid/graphics/Paint;->hasGlyph(Ljava/lang/String;)Z
+    move-result v3
+    const-string v4, " paintGlyph="
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+    move-result-object v1
+    const/4 v2, 0x1
+    invoke-static {v1, v0, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    :done
     return-void
 .end method
 
