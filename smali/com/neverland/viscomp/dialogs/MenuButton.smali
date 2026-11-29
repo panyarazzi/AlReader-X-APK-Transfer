@@ -724,6 +724,10 @@
 
     if-eqz v0, :cond_0
 
+    sget-object v1, Lcom/neverland/viscomp/dialogs/MenuButton;->paint:Landroid/graphics/Paint;
+
+    invoke-virtual {v1, v0}, Landroid/graphics/Paint;->setTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;
+
     const/4 v1, 0x0
 
     invoke-virtual {p0, v0, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
