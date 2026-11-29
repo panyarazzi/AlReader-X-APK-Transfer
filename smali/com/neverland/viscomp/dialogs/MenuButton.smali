@@ -695,34 +695,67 @@
 .end method
 
 .method private reloadIconTypeface()V
-    .locals 2
+    .locals 3
 
     const v0, 0x7f090001
+
+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v2, 0x1a
+
+    if-lt v1, v2, :cond_0
 
     :try_start_0
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v1
 
-    invoke-static {v1, v0}, Landroidx/core/content/res/ResourcesCompat;->getFont(Landroid/content/Context;I)Landroid/graphics/Typeface;
+    invoke-virtual {v1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
-    move-result-object v0
+    move-result-object v1
 
-    sput-object v0, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
+    invoke-static {v1, v0}, Lcom/neverland/utils/u;->a(Landroid/content/res/Resources;I)Landroid/graphics/Typeface;
+
+    move-result-object v1
+
+    sput-object v1, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
-    goto :goto_0
+    goto :cond_0
 
     :catch_0
-    move-exception v0
+    move-exception v1
 
-    invoke-virtual {v0}, Ljava/lang/Throwable;->printStackTrace()V
+    invoke-virtual {v1}, Ljava/lang/Throwable;->printStackTrace()V
 
-    :goto_0
+    :cond_0
+    sget-object v1, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
+
+    if-nez v1, :cond_1
+
+    :try_start_1
+    sget-object v1, Lcom/neverland/mainApp;->main_context:Landroid/content/Context;
+
+    invoke-static {v1, v0}, Landroidx/core/content/res/ResourcesCompat;->getFont(Landroid/content/Context;I)Landroid/graphics/Typeface;
+
+    move-result-object v1
+
+    sput-object v1, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
+    :try_end_1
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_1
+
+    goto :cond_1
+
+    :catch_1
+    move-exception v1
+
+    invoke-virtual {v1}, Ljava/lang/Throwable;->printStackTrace()V
+
+    :cond_1
     sget-object v0, Lcom/neverland/viscomp/dialogs/MenuButton;->useFont:Landroid/graphics/Typeface;
 
-    if-eqz v0, :cond_0
+    if-eqz v0, :cond_2
 
     sget-object v1, Lcom/neverland/viscomp/dialogs/MenuButton;->paint:Landroid/graphics/Paint;
 
@@ -732,7 +765,7 @@
 
     invoke-virtual {p0, v0, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
 
-    :cond_0
+    :cond_2
     return-void
 .end method
 
