@@ -823,6 +823,7 @@
     invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
 
+    const-string v4, ""
     invoke-virtual {v2, v4}, Landroid/graphics/Paint;->hasGlyph(Ljava/lang/String;)Z
     move-result v3
     const-string v4, " paintGlyph="
