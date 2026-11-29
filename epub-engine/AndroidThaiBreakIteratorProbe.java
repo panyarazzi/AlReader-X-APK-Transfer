@@ -185,4 +185,13 @@ public final class AndroidThaiBreakIteratorProbe {
         }
         return result.toString();
     }
+
+    private static String join(String[] words) {
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < words.length; i++) {
+            if (i > 0) result.append(" | ");
+            result.append(words[i]);
+        }
+        return result.toString();
+    }
 }
