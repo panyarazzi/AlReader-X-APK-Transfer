@@ -861,7 +861,7 @@
 
     :done
     return-void
-.end methodd
+.end method
 
 
 .method private static initStatic()V
