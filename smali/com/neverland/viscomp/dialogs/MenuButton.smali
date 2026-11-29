@@ -280,6 +280,8 @@
     .line 1
     invoke-direct {p0}, Lcom/neverland/viscomp/dialogs/MenuButton;->reloadIconTypeface()V
 
+    const/4 v1, 0x0
+
     invoke-virtual {p0}, Landroid/widget/TextView;->getHint()Ljava/lang/CharSequence;
 
     .line 59
