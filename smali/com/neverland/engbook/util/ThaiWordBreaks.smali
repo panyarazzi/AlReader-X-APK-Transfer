@@ -25,7 +25,7 @@
     move-result v4
     if-eqz v4, :apply_lock_next
     const/16 v4, 0x38
-    aput-byte v4, p1, v1
+    aput-byte v4, p1, v0
 
     :apply_lock_next
     add-int/lit8 v0, v0, 0x1
@@ -70,13 +70,86 @@
     invoke-static {p0, v1}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isThaiBoundary([CI)Z
     move-result v2
     if-eqz v2, :apply_next
-    add-int/lit8 v2, v1, -0x1
     const/16 v3, 0x42
-    aput-byte v3, p1, v2
+    aput-byte v3, p1, v1
     goto :apply_next
 
     :apply_done
     return-void
+.end method
+
+.method public static isSafeBreak([CI)Z
+    .locals 5
+
+    if-lez p1, :safe_break_no
+    array-length v0, p0
+    if-lt p1, v0, :safe_break_check
+    goto :safe_break_no
+
+    :safe_break_check
+    add-int/lit8 v0, p1, -0x1
+    aget-char v1, p0, v0
+    aget-char v2, p0, p1
+
+    invoke-static {v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isThaiMark(C)Z
+    move-result v3
+    if-nez v3, :safe_break_no
+    invoke-static {v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isThaiDependentVowel(C)Z
+    move-result v3
+    if-nez v3, :safe_break_no
+
+    const/16 v3, 0xe2f
+    if-ne v2, v3, :safe_break_check_mai_yamok
+    goto :safe_break_no
+    :safe_break_check_mai_yamok
+    const/16 v3, 0xe46
+    if-ne v2, v3, :safe_break_check_leading_vowel
+    goto :safe_break_no
+
+    :safe_break_check_leading_vowel
+    const/16 v3, 0xe40
+    if-lt v1, v3, :safe_break_check_punctuation
+    const/16 v3, 0xe44
+    if-gt v1, v3, :safe_break_check_punctuation
+    invoke-static {v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isThaiConsonant(C)Z
+    move-result v3
+    if-nez v3, :safe_break_no
+
+    :safe_break_check_punctuation
+    invoke-static {v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isClosingPunctuation(C)Z
+    move-result v3
+    if-nez v3, :safe_break_no
+    invoke-static {v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isOpeningPunctuation(C)Z
+    move-result v3
+    if-nez v3, :safe_break_no
+    invoke-static {v1}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isOpeningPunctuation(C)Z
+    move-result v3
+    if-nez v3, :safe_break_no
+
+    invoke-static {v1}, Ljava/lang/Character;->isHighSurrogate(C)Z
+    move-result v3
+    if-eqz v3, :safe_break_check_digits
+    invoke-static {v2}, Ljava/lang/Character;->isLowSurrogate(C)Z
+    move-result v3
+    if-eqz v3, :safe_break_check_digits
+    goto :safe_break_no
+
+    :safe_break_check_digits
+    invoke-static {v1}, Ljava/lang/Character;->isDigit(C)Z
+    move-result v3
+    if-eqz v3, :safe_break_yes
+    invoke-static {v2}, Ljava/lang/Character;->isDigit(C)Z
+    move-result v3
+    if-eqz v3, :safe_break_yes
+    goto :safe_break_no
+
+    :safe_break_yes
+    const/4 v0, 0x1
+    return v0
+
+    :safe_break_no
+    const/4 v0, 0x0
+    return v0
 .end method
 
 .method public static isThaiBoundary([CI)Z

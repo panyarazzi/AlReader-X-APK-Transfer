@@ -4136,8 +4136,7 @@
 
     :thai_space_check_marker
     iget-object v1, p1, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
-    add-int/lit8 v2, v0, -0x1
-    aget-byte v1, v1, v2
+    aget-byte v1, v1, v0
     const/16 v2, 0x42
     if-ne v1, v2, :thai_space_keep_width
     iget-object v1, p1, Lcom/neverland/engbook/util/AlOneWord;->text:[C
@@ -5984,7 +5983,7 @@
     add-int/lit8 v2, v1, 0x1
     if-ge v2, p2, :thai_word_space_skip
     iget-object v3, p1, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
-    aget-byte v3, v3, v1
+    aget-byte v3, v3, v2
     const/16 v4, 0x42
     if-ne v3, v4, :thai_word_space_skip
     iget-object v3, p1, Lcom/neverland/engbook/util/AlOneWord;->text:[C
@@ -7349,11 +7348,22 @@
 
     .line 621
     .line 622
-    if-le v1, v2, :cond_18
+    if-le v1, v2, :thai_fallback_safe_check
 
     .line 623
     .line 624
     if-ne v0, v14, :cond_17
+
+    :thai_fallback_safe_check
+    iget-object v1, v10, Lcom/neverland/engbook/util/AlOneWord;->text:[C
+    invoke-static {v1, v0}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isSafeBreak([CI)Z
+    move-result v2
+    if-eqz v2, :thai_fallback_unsafe
+    goto :cond_18
+
+    :thai_fallback_unsafe
+    if-ne v0, v14, :cond_17
+    goto :cond_19
 
     .line 625
     .line 626
