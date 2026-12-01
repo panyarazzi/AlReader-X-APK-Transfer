@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""Static regression checks for Thai line breaking and Page Justify Smali wiring."""
+from pathlib import Path
+book = Path("smali/com/neverland/engbook/bookobj/AlBookEng.smali").read_text()
+thai = Path("smali/com/neverland/engbook/util/ThaiWordBreaks.smali").read_text()
+start = book.index(".method private addWordToItem0")
+end = book.index(".end method", start)
+method = book[start:end]
+assert method.count("ThaiWordBreaks;->apply([C[BI)V") == 3
+assert "ThaiWordBreaks;->isSafeBreak([CI)Z" in method
+start = book.index(".method private prepareColumn")
+end = book.index(".end method", start)
+prepare = book[start:end]
+assert "ThaiWordBreaks;->applyThaiJustify(Lcom/neverland/engbook/util/AlOneItem;Lcom/neverland/engbook/util/AlPreferenceOptions;Lcom/neverland/engbook/util/AlPaintFont;)V" in prepare
+assert prepare.index(":cond_32") < prepare.index("ThaiWordBreaks;->applyThaiJustify") < prepare.index(":goto_1d")
+assert ".method public static isThaiGraphemeBoundary([CI)Z" in thai
+assert ".method public static applyThaiJustify(" in thai
+assert "ThaiWordBreaks;->isSafeBreak([CI)Z" in thai
+assert "->width:[I" in thai and "->style:[J" in thai
+assert "->space_width_current:I" in thai
+print("THAI_LAYOUT_SMALI_REGRESSION=PASS")

@@ -6559,6 +6559,11 @@
     .line 255
     .line 256
     :goto_5
+    iget-object v0, v10, Lcom/neverland/engbook/util/AlOneWord;->text:[C
+    iget-object v1, v10, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
+    iget v2, v10, Lcom/neverland/engbook/util/AlOneWord;->count:I
+    invoke-static {v0, v1, v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[BI)V
+
     iget-object v0, v9, Lcom/neverland/engbook/bookobj/AlBookEng;->hyphFlag:Lcom/neverland/engbook/forpublic/AlIntHolder;
 
     .line 257
@@ -7821,6 +7826,11 @@
     .line 836
     .line 837
     :goto_a
+    iget-object v2, v10, Lcom/neverland/engbook/util/AlOneWord;->text:[C
+    iget-object v3, v10, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
+    iget v4, v10, Lcom/neverland/engbook/util/AlOneWord;->count:I
+    invoke-static {v2, v3, v4}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[BI)V
+
     iget-object v0, v9, Lcom/neverland/engbook/bookobj/AlBookEng;->hyphFlag:Lcom/neverland/engbook/forpublic/AlIntHolder;
 
     .line 838
@@ -41800,8 +41810,10 @@
     .line 964
     .line 965
     :cond_32
+    iget-object v8, v0, Lcom/neverland/engbook/bookobj/AlBookEng;->preferences:Lcom/neverland/engbook/util/AlPreferenceOptions;
+    iget-object v9, v0, Lcom/neverland/engbook/bookobj/AlBookEng;->fontParam:Lcom/neverland/engbook/util/AlPaintFont;
+    invoke-static {v12, v8, v9}, Lcom/neverland/engbook/util/ThaiWordBreaks;->applyThaiJustify(Lcom/neverland/engbook/util/AlOneItem;Lcom/neverland/engbook/util/AlPreferenceOptions;Lcom/neverland/engbook/util/AlPaintFont;)V
     const/4 v8, 0x0
-
     .line 966
     const/4 v9, 0x0
 
