@@ -18,4 +18,13 @@ assert ".method public static applyThaiJustify(" in thai
 assert "ThaiWordBreaks;->isSafeBreak([CI)Z" in thai
 assert "->width:[I" in thai and "->style:[J" in thai
 assert "->space_width_current:I" in thai
+
+# Explicit CSS text-align:justify (0x4000000000000) must reach the shared
+# Justify path when the reader-level preference is enabled. The CJK-special
+# preference must not short-circuit this path.
+justify_pref = prepare.index("iget-boolean v14, v14, Lcom/neverland/engbook/util/AlPreferenceOptions;->justify:Z")
+justify_gate_start = prepare.rfind("iget-boolean v15, v14, Lcom/neverland/engbook/util/AlPreferenceOptions;->useChinezeSpecial:Z", 0, justify_pref)
+assert justify_gate_start >= 0
+assert "if-eqz v15, :cond_25" not in prepare[justify_gate_start:justify_pref]
+assert "if-eqz v14, :cond_25" in prepare[justify_pref:justify_pref + 160]
 print("THAI_LAYOUT_SMALI_REGRESSION=PASS")

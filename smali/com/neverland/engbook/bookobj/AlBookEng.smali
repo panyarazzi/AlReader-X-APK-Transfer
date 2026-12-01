@@ -41225,7 +41225,9 @@
 
     .line 691
     .line 692
-    if-eqz v15, :cond_25
+    # Global Justify must also apply when EPUB CSS explicitly declares text-align:justify.
+    # Keep the preference gate below, but do not gate it on useChinezeSpecial.
+    nop
 
     .line 693
     .line 694
