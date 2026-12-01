@@ -41749,6 +41749,14 @@
     .line 964
     .line 965
     :cond_32
+    iget-object v14, v12, Lcom/neverland/engbook/util/AlOneItem;->text:[C
+
+    iget v15, v12, Lcom/neverland/engbook/util/AlOneItem;->count:I
+
+    invoke-static {v14, v15}, Lcom/neverland/engbook/unicode/AlThaiJustify;->getThaiWordBoundaryFlags([CI)[Z
+
+    move-result-object v32
+
     const/4 v8, 0x0
 
     .line 966
@@ -41788,6 +41796,12 @@
     move-result v10
 
     .line 983
+    if-nez v10, :cond_33
+
+    if-eqz v32, :cond_34
+
+    aget-boolean v10, v32, v8
+
     if-eqz v10, :cond_34
 
     .line 984
@@ -42065,7 +42079,15 @@
     move-result v8
 
     .line 1112
+    if-nez v8, :cond_thai_justify_expand
+
+    if-eqz v32, :cond_3b
+
+    aget-boolean v8, v32, v5
+
     if-eqz v8, :cond_3b
+
+    :cond_thai_justify_expand
 
     .line 1113
     .line 1114
