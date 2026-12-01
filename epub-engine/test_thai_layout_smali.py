@@ -12,7 +12,7 @@ start = book.index(".method private prepareColumn")
 end = book.index(".end method", start)
 prepare = book[start:end]
 assert "ThaiWordBreaks;->applyThaiJustify(Lcom/neverland/engbook/util/AlOneItem;Lcom/neverland/engbook/util/AlPreferenceOptions;Lcom/neverland/engbook/util/AlPaintFont;)V" in prepare
-assert prepare.index(":cond_32") < prepare.index("ThaiWordBreaks;->applyThaiJustify") < prepare.index(":goto_1d")
+assert prepare.index("\n    :cond_32\n") < prepare.index("ThaiWordBreaks;->applyThaiJustify") < prepare.index("\n    :goto_1d\n")
 assert ".method public static isThaiGraphemeBoundary([CI)Z" in thai
 assert ".method public static applyThaiJustify(" in thai
 assert "ThaiWordBreaks;->isSafeBreak([CI)Z" in thai
