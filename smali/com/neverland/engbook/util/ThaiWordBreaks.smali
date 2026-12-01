@@ -273,7 +273,7 @@
 # Thai-only Page Justify; existing Latin/CJK and explicit-space behavior is unchanged.
 # Cap extra width per boundary at twice the normal space width.
 .method public static applyThaiJustify(Lcom/neverland/engbook/util/AlOneItem;Lcom/neverland/engbook/util/AlPreferenceOptions;Lcom/neverland/engbook/util/AlPaintFont;)V
-    .locals 20
+    .locals 8
     iget-boolean v0, p1, Lcom/neverland/engbook/util/AlPreferenceOptions;->justify:Z
     if-eqz v0, :thai_justify_done
     iget-boolean v0, p0, Lcom/neverland/engbook/util/AlOneItem;->isEnd:Z
@@ -282,6 +282,7 @@
     iget v1, p0, Lcom/neverland/engbook/util/AlOneItem;->count:I
     const/4 v2, 0x0
     const/4 v3, 0x0
+
     :thai_justify_scan
     if-ge v2, v1, :thai_justify_scan_done
     aget-char v4, v0, v2
@@ -291,6 +292,7 @@
     move-result v5
     if-eqz v5, :thai_justify_scan_boundary
     goto :thai_justify_done
+
     :thai_justify_scan_boundary
     add-int/lit8 v5, v2, 0x1
     if-ge v5, v1, :thai_justify_scan_next
@@ -298,62 +300,78 @@
     move-result v6
     if-eqz v6, :thai_justify_scan_next
     add-int/lit8 v3, v3, 0x1
+
     :thai_justify_scan_next
     add-int/lit8 v2, v2, 0x1
     goto :thai_justify_scan
+
     :thai_justify_scan_done
     if-lez v3, :thai_justify_done
-    iget v7, p0, Lcom/neverland/engbook/util/AlOneItem;->allWidth:I
-    iget v8, p0, Lcom/neverland/engbook/util/AlOneItem;->textWidth:I
-    sub-int/2addr v7, v8
-    if-lez v7, :thai_justify_done
-    iget v8, p2, Lcom/neverland/engbook/util/AlPaintFont;->space_width_current:I
-    if-lez v8, :thai_justify_done
-    mul-int/lit8 v8, v8, 0x2
-    mul-int v9, v8, v3
-    if-le v7, v9, :thai_justify_cap_done
-    move v7, v9
+    iget v4, p0, Lcom/neverland/engbook/util/AlOneItem;->allWidth:I
+    iget v5, p0, Lcom/neverland/engbook/util/AlOneItem;->textWidth:I
+    sub-int/2addr v4, v5
+    if-lez v4, :thai_justify_done
+    iget v5, p2, Lcom/neverland/engbook/util/AlPaintFont;->space_width_current:I
+    if-lez v5, :thai_justify_done
+    mul-int/lit8 v5, v5, 0x2
+    mul-int v5, v5, v3
+    if-le v4, v5, :thai_justify_cap_done
+    move v4, v5
+
     :thai_justify_cap_done
-    div-int v8, v7, v3
-    rem-int v9, v7, v3
-    iget-object v10, p0, Lcom/neverland/engbook/util/AlOneItem;->width:[I
-    iget-object v11, p0, Lcom/neverland/engbook/util/AlOneItem;->style:[J
-    const-wide v12, 0x4000000000000000L
+    div-int v6, v4, v3
+    rem-int v7, v4, v3
     const/4 v2, 0x0
+
     :thai_justify_apply
     add-int/lit8 v5, v2, 0x1
     if-ge v5, v1, :thai_justify_done
     invoke-static {v0, v5}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isThaiGraphemeBoundary([CI)Z
-    move-result v6
-    if-eqz v6, :thai_justify_apply_next
-    move v6, v8
-    if-lez v9, :thai_justify_add_width
-    add-int/lit8 v6, v6, 0x1
-    add-int/lit8 v9, v9, -0x1
+    move-result v4
+    if-eqz v4, :thai_justify_apply_next
+    move v4, v6
+    if-lez v7, :thai_justify_add_width
+    add-int/lit8 v4, v4, 0x1
+    add-int/lit8 v7, v7, -0x1
+
     :thai_justify_add_width
-    aget v18, v10, v2
-    add-int v18, v18, v6
-    aput v18, v10, v2
-    aget-wide v14, v11, v2
-    and-long v14, v14, v12
-    const-wide/16 v16, 0x0
-    cmp-long v18, v14, v16
-    if-nez v18, :thai_justify_clear_kerning
-    add-int/lit8 v19, v2, 0x1
-    aget-wide v14, v11, v19
-    or-long/2addr v14, v12
-    aput-wide v14, v11, v19
-    goto :thai_justify_apply_next
-    :thai_justify_clear_kerning
-    add-int/lit8 v19, v2, 0x1
-    aget-wide v14, v11, v19
-    const-wide v16, -0x4000000000000001L
-    and-long/2addr v14, v16
-    aput-wide v14, v11, v19
+    iget-object v5, p0, Lcom/neverland/engbook/util/AlOneItem;->width:[I
+    aget v3, v5, v2
+    add-int/2addr v3, v4
+    aput v3, v5, v2
+    iget-object v5, p0, Lcom/neverland/engbook/util/AlOneItem;->style:[J
+    invoke-static {v5, v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->toggleThaiKerning([JI)V
+
     :thai_justify_apply_next
     add-int/lit8 v2, v2, 0x1
     goto :thai_justify_apply
+
     :thai_justify_done
+    return-void
+.end method
+
+.method private static toggleThaiKerning([JI)V
+    .locals 5
+    const-wide v0, 0x4000000000000000L
+    aget-wide v2, p0, p1
+    and-long/2addr v2, v0
+    const-wide/16 v0, 0x0
+    cmp-long v4, v2, v0
+    if-nez v4, :thai_kerning_clear
+
+    add-int/lit8 v4, p1, 0x1
+    aget-wide v2, p0, v4
+    const-wide v0, 0x4000000000000000L
+    or-long/2addr v2, v0
+    aput-wide v2, p0, v4
+    return-void
+
+    :thai_kerning_clear
+    add-int/lit8 v4, p1, 0x1
+    aget-wide v2, p0, v4
+    const-wide v0, -0x4000000000000001L
+    and-long/2addr v2, v0
+    aput-wide v2, p0, v4
     return-void
 .end method
 
