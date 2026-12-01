@@ -70,6 +70,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Check the source-level marker and Thai spacing paths before Apktool assembly.
           python3 epub-engine/test_thai_layout_smali.py
 
       - name: Rebuild decoded APK
