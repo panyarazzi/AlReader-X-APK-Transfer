@@ -4138,7 +4138,7 @@
     iget-object v1, p1, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
     aget-byte v1, v1, v0
     const/16 v2, 0x42
-    if-ne v1, v2, :thai_space_keep_width
+    if-ne v1, v2, :thai_space_check_mixed
     iget-object v1, p1, Lcom/neverland/engbook/util/AlOneWord;->text:[C
     invoke-static {v1, v0}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isThaiBoundary([CI)Z
     move-result v1
@@ -4147,8 +4147,22 @@
     sub-int/2addr v1, p2
     iput v1, p0, Lcom/neverland/engbook/util/AlOneItem;->textWidth:I
     const/4 p2, 0x0
+    goto :thai_space_keep_width
+
+    :thai_space_check_mixed
+    const/16 v2, 0x44
+    if-ne v1, v2, :thai_space_keep_width
+    iget-object v1, p1, Lcom/neverland/engbook/util/AlOneWord;->text:[C
+    invoke-static {v1, v0}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isMixedScriptBoundary([CI)Z
+    move-result v1
+    if-eqz v1, :thai_space_keep_width
+    const/16 v2, 0x200b
+    goto :thai_space_store_char
 
     :thai_space_keep_width
+    const/16 v2, 0x20
+
+    :thai_space_store_char
     .line 1
     iget-object v0, p0, Lcom/neverland/engbook/util/AlOneItem;->text:[C
 
@@ -4158,10 +4172,6 @@
 
     .line 4
     .line 5
-    const/16 v2, 0x20
-
-    .line 6
-    .line 7
     aput-char v2, v0, v1
 
     .line 8
