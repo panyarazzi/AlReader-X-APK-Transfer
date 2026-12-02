@@ -19,3 +19,10 @@ assert "ThaiWordBreaks;->isSafeBreak([CI)Z" in thai
 assert "->width:[I" in thai and "->style:[J" in thai
 assert "->space_width_current:I" in thai
 print("THAI_LAYOUT_SMALI_REGRESSION=PASS")
+
+# Mixed-script spacing uses the engine's normal-width 0x44 marker, not
+# the zero-width Thai-only 0x42 boundary marker.
+assert ".method private static isMixedScriptBoundary([CI)Z" in thai
+assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in thai
+assert "const/16 v1, 0x44" in thai
+assert "mixed_check_quote_context" in thai
