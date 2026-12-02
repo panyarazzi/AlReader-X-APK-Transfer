@@ -26,3 +26,12 @@ assert ".method private static isMixedScriptBoundary([CI)Z" in thai
 assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in thai
 assert "const/16 v1, 0x44" in thai
 assert "mixed_check_quote_context" in thai
+
+# The mixed-script separator is a zero-width-space code point with explicit
+# layout width, so Thai Justify and whitespace counting do not treat it as U+0020.
+const add_space_start = book.index(".method private static addSpace2I")
+const add_space_end = book.index(".end method", add_space_start)
+add_space = book[add_space_start:add_space_end]
+assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in add_space
+assert "const/16 v2, 0x200b" in add_space
+assert "const/16 v2, 0x20" in add_space
