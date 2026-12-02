@@ -41,6 +41,8 @@ add_start = book.index(".method private static addSpace2I")
 add_end = book.index(".end method", add_start)
 add_space = book[add_start:add_end]
 assert "->mixedGap:[B" in add_space
+assert "->mixedGapWidth:I" in book
+assert "space_width_current:I" in book
 assert "const/16 v2, 0xa0" in add_space
 assert "const/16 v2, 0x200b" not in add_space
 assert ".method private static addMixedSpaceAtBoundary(" in book
