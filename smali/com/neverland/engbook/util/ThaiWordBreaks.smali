@@ -32,6 +32,25 @@
     goto :apply_lock_scan
 
     :apply_lock_done
+
+    # Add a visible synthetic separator before Thai when an English token or
+    # closing punctuation touches Thai without source whitespace. Marker 0x44
+    # uses the engine's normal-width spacing path; 0x42 remains Thai-only.
+    const/4 v0, 0x1
+
+    :apply_mixed_scan
+    if-ge v0, p2, :apply_mixed_done
+    invoke-static {p0, v0}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isMixedScriptBoundary([CI)Z
+    move-result v1
+    if-eqz v1, :apply_mixed_next
+    const/16 v1, 0x44
+    aput-byte v1, p1, v0
+
+    :apply_mixed_next
+    add-int/lit8 v0, v0, 0x1
+    goto :apply_mixed_scan
+
+    :apply_mixed_done
     const/4 v0, 0x0
 
     :apply_scan
@@ -498,6 +517,77 @@
     return v0
     :closing_yes
     const/4 v0, 0x1
+    return v0
+.end method
+
+.method private static isMixedScriptBoundary([CI)Z
+    .locals 5
+
+    if-lez p1, :mixed_boundary_no
+    aget-char v0, p0, p1
+    invoke-static {v0}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isThai(C)Z
+    move-result v1
+    if-eqz v1, :mixed_boundary_no
+
+    add-int/lit8 v1, p1, -0x1
+    aget-char v2, p0, v1
+    invoke-static {v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isThai(C)Z
+    move-result v3
+    if-nez v3, :mixed_boundary_no
+
+    # ASCII Latin letters and digits are the English-token boundary case.
+    const/16 v3, 0x41
+    if-lt v2, v3, :mixed_check_lower
+    const/16 v3, 0x5a
+    if-gt v2, v3, :mixed_check_lower
+    goto :mixed_boundary_yes
+
+    :mixed_check_lower
+    const/16 v3, 0x61
+    if-lt v2, v3, :mixed_check_digit
+    const/16 v3, 0x7a
+    if-gt v2, v3, :mixed_check_digit
+    goto :mixed_boundary_yes
+
+    :mixed_check_digit
+    const/16 v3, 0x30
+    if-lt v2, v3, :mixed_check_closer
+    const/16 v3, 0x39
+    if-gt v2, v3, :mixed_check_closer
+    goto :mixed_boundary_yes
+
+    :mixed_check_closer
+    invoke-static {v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isClosingPunctuation(C)Z
+    move-result v3
+    if-eqz v3, :mixed_boundary_no
+
+    # ASCII quote marks are ambiguous: treat them as closing only when
+    # they follow actual content, not whitespace or an opening delimiter.
+    const/16 v3, 0x22
+    if-ne v2, v3, :mixed_check_apostrophe
+    goto :mixed_check_quote_context
+    :mixed_check_apostrophe
+    const/16 v3, 0x27
+    if-ne v2, v3, :mixed_boundary_yes
+
+    :mixed_check_quote_context
+    const/4 v3, 0x2
+    if-lt p1, v3, :mixed_boundary_no
+    add-int/lit8 v3, p1, -0x2
+    aget-char v4, p0, v3
+    invoke-static {v4}, Ljava/lang/Character;->isWhitespace(C)Z
+    move-result v3
+    if-nez v3, :mixed_boundary_no
+    invoke-static {v4}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isOpeningPunctuation(C)Z
+    move-result v3
+    if-nez v3, :mixed_boundary_no
+
+    :mixed_boundary_yes
+    const/4 v0, 0x1
+    return v0
+
+    :mixed_boundary_no
+    const/4 v0, 0x0
     return v0
 .end method
 
