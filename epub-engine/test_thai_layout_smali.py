@@ -31,6 +31,11 @@ assert "Character;->isLetterOrDigit(C)Z" in mixed
 assert "Character;->getType(C)I" in mixed
 assert "mixed_quote_context" in mixed
 assert "isOpeningPunctuation(C)Z" in mixed
+opening_start = thai.index(".method private static isOpeningPunctuation(C)Z")
+opening_end = thai.index(".end method", opening_start)
+opening = thai[opening_start:opening_end]
+assert "Character;->getType(C)I" in opening
+assert "const/16 v1, 0x15" in opening and "const/16 v1, 0x1d" in opening
 assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in thai
 assert "const/16 v1, 0x44" not in thai
 assert "apply([C[B[BI)V" in thai
@@ -66,7 +71,7 @@ def needs_post_token_gap(text, index):
         return True
     if previous in QUOTES:
         return index >= 2 and not text[index - 2].isspace() and text[index - 2] not in OPENING
-    if previous in OPENING:
+    if previous in OPENING or unicodedata.category(previous) in ("Ps", "Pi"):
         return False
     return unicodedata.category(previous)[0] in ("P", "S")
 
@@ -90,6 +95,9 @@ cases = {
     "ABC XXX": "ABC XXX",
     '"ไทย': '"ไทย',
     "'ไทย": "'ไทย",
+    "“ไทย": "“ไทย",
+    "（ไทย": "（ไทย",
+    "〈ไทย": "〈ไทย",
 }
 for source, expected in cases.items():
     actual = add_expected_gaps(source)
