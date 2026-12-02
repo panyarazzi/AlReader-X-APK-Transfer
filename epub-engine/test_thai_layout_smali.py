@@ -32,16 +32,20 @@ assert "Character;->getType(C)I" in mixed
 assert "mixed_quote_context" in mixed
 assert "isOpeningPunctuation(C)Z" in mixed
 assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in thai
-assert "const/16 v1, 0x44" in thai
+assert "const/16 v1, 0x44" not in thai
+assert "mixedGap" in thai
 
 # Synthetic gap must be visible-width NBSP, not zero-width space or ordinary
 # U+0020 (which would be counted as source whitespace by Thai Justify).
 add_start = book.index(".method private static addSpace2I")
 add_end = book.index(".end method", add_start)
 add_space = book[add_start:add_end]
-assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in add_space
+assert "->mixedGap:[B" in add_space
 assert "const/16 v2, 0xa0" in add_space
 assert "const/16 v2, 0x200b" not in add_space
+assert ".method private static addMixedSpaceAtBoundary(" in book
+assert "addMixedSpaceAtBoundary(Lcom/neverland/engbook/util/AlOneItem;" in book
+assert "apply([C[B[BI)V" in book
 assert "const/16 v2, 0x20" in add_space
 
 THAI = range(0x0E00, 0x0E80)

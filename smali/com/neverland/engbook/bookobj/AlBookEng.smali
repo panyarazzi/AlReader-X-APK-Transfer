@@ -4125,6 +4125,16 @@
     return v5
 .end method
 
+.method private static addMixedSpaceAtBoundary(Lcom/neverland/engbook/util/AlOneItem;Lcom/neverland/engbook/util/AlOneWord;I)V
+    .locals 2
+    iget v0, p1, Lcom/neverland/engbook/util/AlOneWord;->complete:I
+    iput p2, p1, Lcom/neverland/engbook/util/AlOneWord;->complete:I
+    const/4 v1, 0x0
+    invoke-static {p0, p1, v1}, Lcom/neverland/engbook/bookobj/AlBookEng;->addSpace2I(Lcom/neverland/engbook/util/AlOneItem;Lcom/neverland/engbook/util/AlOneWord;I)V
+    iput v0, p1, Lcom/neverland/engbook/util/AlOneWord;->complete:I
+    return-void
+.end method
+
 .method private static addSpace2I(Lcom/neverland/engbook/util/AlOneItem;Lcom/neverland/engbook/util/AlOneWord;I)V
     .locals 10
 
@@ -4142,7 +4152,7 @@
     iget-object v1, p1, Lcom/neverland/engbook/util/AlOneWord;->text:[C
     invoke-static {v1, v0}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isThaiBoundary([CI)Z
     move-result v1
-    if-eqz v1, :thai_space_keep_width
+    if-eqz v1, :thai_space_check_mixed
     iget v1, p0, Lcom/neverland/engbook/util/AlOneItem;->textWidth:I
     sub-int/2addr v1, p2
     iput v1, p0, Lcom/neverland/engbook/util/AlOneItem;->textWidth:I
@@ -4150,11 +4160,8 @@
     goto :thai_space_keep_width
 
     :thai_space_check_mixed
-    const/16 v2, 0x44
-    if-ne v1, v2, :thai_space_keep_width
-    iget-object v1, p1, Lcom/neverland/engbook/util/AlOneWord;->text:[C
-    invoke-static {v1, v0}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isMixedScriptBoundary([CI)Z
-    move-result v1
+    iget-object v1, p1, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
+    aget-byte v1, v1, v0
     if-eqz v1, :thai_space_keep_width
     const/16 v2, 0xa0
     goto :thai_space_store_char
@@ -5992,6 +5999,13 @@
     :cond_7
     add-int/lit8 v2, v1, 0x1
     if-ge v2, p2, :thai_word_space_skip
+    iget-object v3, p1, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
+    aget-byte v3, v3, v2
+    if-eqz v3, :thai_word_check_thai_space
+    invoke-static {p0, p1, v2}, Lcom/neverland/engbook/bookobj/AlBookEng;->addMixedSpaceAtBoundary(Lcom/neverland/engbook/util/AlOneItem;Lcom/neverland/engbook/util/AlOneWord;I)V
+    iget v9, p0, Lcom/neverland/engbook/util/AlOneItem;->count:I
+    goto :thai_word_space_skip
+    :thai_word_check_thai_space
     iget-object v3, p1, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
     aget-byte v3, v3, v2
     const/16 v4, 0x42
@@ -6028,8 +6042,9 @@
 
     iget-object v0, v10, Lcom/neverland/engbook/util/AlOneWord;->text:[C
     iget-object v1, v10, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
+    iget-object v3, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
     iget v2, v10, Lcom/neverland/engbook/util/AlOneWord;->count:I
-    invoke-static {v0, v1, v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[BI)V
+    invoke-static {v0, v1, v3, v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V
 
     .line 4
     .line 5
@@ -6571,8 +6586,9 @@
     :goto_5
     iget-object v0, v10, Lcom/neverland/engbook/util/AlOneWord;->text:[C
     iget-object v1, v10, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
+    iget-object v3, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
     iget v2, v10, Lcom/neverland/engbook/util/AlOneWord;->count:I
-    invoke-static {v0, v1, v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[BI)V
+    invoke-static {v0, v1, v3, v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V
 
     iget-object v0, v9, Lcom/neverland/engbook/bookobj/AlBookEng;->hyphFlag:Lcom/neverland/engbook/forpublic/AlIntHolder;
 
@@ -7838,8 +7854,9 @@
     :goto_a
     iget-object v2, v10, Lcom/neverland/engbook/util/AlOneWord;->text:[C
     iget-object v3, v10, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
+    iget-object v5, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
     iget v4, v10, Lcom/neverland/engbook/util/AlOneWord;->count:I
-    invoke-static {v2, v3, v4}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[BI)V
+    invoke-static {v2, v3, v5, v4}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V
 
     iget-object v0, v9, Lcom/neverland/engbook/bookobj/AlBookEng;->hyphFlag:Lcom/neverland/engbook/forpublic/AlIntHolder;
 

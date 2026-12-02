@@ -14,6 +14,8 @@
 
 .field public final hyph:[B
 
+.field public final mixedGap:[B
+
 .field public need_flags:Ljava/lang/Integer;
 
 .field public final pos:[I
@@ -88,6 +90,8 @@
     .line 29
     .line 30
     iput-object v1, p0, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
+    new-array v1, v0, [B
+    iput-object v1, p0, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
 
     .line 31
     .line 32

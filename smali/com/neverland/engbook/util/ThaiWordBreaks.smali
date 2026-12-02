@@ -4,10 +4,20 @@
 
 # Add dictionary word boundaries as native CJK-style break markers.
 # 0x42 is consumed by the existing AlBookEng line-break path.
-.method public static apply([C[BI)V
+.method public static apply([C[B[BI)V
     .locals 8
 
     if-lez p2, :apply_done
+
+    # Clear the dedicated mixed-script flags because AlOneWord instances are reused.
+    const/4 v0, 0x0
+    const/4 v1, 0x0
+    :apply_mixed_clear
+    if-ge v0, p2, :apply_mixed_clear_done
+    aput-byte v1, p3, v0
+    add-int/lit8 v0, v0, 0x1
+    goto :apply_mixed_clear
+    :apply_mixed_clear_done
 
     # First disable the legacy per-character Thai break opportunities.
     # Only dictionary-approved boundaries are re-enabled below.
@@ -43,8 +53,8 @@
     invoke-static {p0, v0}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isMixedScriptBoundary([CI)Z
     move-result v1
     if-eqz v1, :apply_mixed_next
-    const/16 v1, 0x44
-    aput-byte v1, p1, v0
+    const/4 v1, 0x1
+    aput-byte v1, p3, v0
 
     :apply_mixed_next
     add-int/lit8 v0, v0, 0x1
