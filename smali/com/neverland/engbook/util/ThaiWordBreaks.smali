@@ -598,7 +598,17 @@
 .end method
 
 .method private static isOpeningPunctuation(C)Z
-    .locals 1
+    .locals 2
+    invoke-static {p0}, Ljava/lang/Character;->getType(C)I
+    move-result v0
+    const/16 v1, 0x15
+    if-ne v0, v1, :opening_check_initial_quote
+    goto :opening_yes
+    :opening_check_initial_quote
+    const/16 v1, 0x1d
+    if-ne v0, v1, :opening_check_explicit
+    goto :opening_yes
+    :opening_check_explicit
     const/16 v0, 0x22
     if-eq p0, v0, :opening_yes
     const/16 v0, 0x27
