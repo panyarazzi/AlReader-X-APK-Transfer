@@ -33,7 +33,7 @@ assert "mixed_quote_context" in mixed
 assert "isOpeningPunctuation(C)Z" in mixed
 assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in thai
 assert "const/16 v1, 0x44" not in thai
-assert "mixedGap" in thai
+assert "apply([C[B[BI)V" in thai
 
 # Synthetic gap must be visible-width NBSP, not zero-width space or ordinary
 # U+0020 (which would be counted as source whitespace by Thai Justify).
