@@ -4129,7 +4129,7 @@
     .locals 2
     iget v0, p1, Lcom/neverland/engbook/util/AlOneWord;->complete:I
     iput p2, p1, Lcom/neverland/engbook/util/AlOneWord;->complete:I
-    const/4 v1, 0x0
+    iget v1, p1, Lcom/neverland/engbook/util/AlOneWord;->mixedGapWidth:I
     invoke-static {p0, p1, v1}, Lcom/neverland/engbook/bookobj/AlBookEng;->addSpace2I(Lcom/neverland/engbook/util/AlOneItem;Lcom/neverland/engbook/util/AlOneWord;I)V
     iput v0, p1, Lcom/neverland/engbook/util/AlOneWord;->complete:I
     return-void
@@ -6039,6 +6039,9 @@
     .line 2
     .line 3
     move-object/from16 v10, p1
+    iget-object v0, v9, Lcom/neverland/engbook/bookobj/AlBookEng;->fontParam:Lcom/neverland/engbook/util/AlPaintFont;
+    iget v0, v0, Lcom/neverland/engbook/util/AlPaintFont;->space_width_current:I
+    iput v0, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGapWidth:I
 
     iget-object v0, v10, Lcom/neverland/engbook/util/AlOneWord;->text:[C
     iget-object v1, v10, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
