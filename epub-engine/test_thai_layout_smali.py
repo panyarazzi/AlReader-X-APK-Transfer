@@ -8,7 +8,7 @@ thai = Path("smali/com/neverland/engbook/util/ThaiWordBreaks.smali").read_text()
 start = book.index(".method private addWordToItem0")
 end = book.index(".end method", start)
 method = book[start:end]
-assert method.count("ThaiWordBreaks;->apply([C[BI)V") == 3
+assert method.count("ThaiWordBreaks;->apply([C[B[BI)V") == 3
 assert "ThaiWordBreaks;->isSafeBreak([CI)Z" in method
 start = book.index(".method private prepareColumn")
 end = book.index(".end method", start)
