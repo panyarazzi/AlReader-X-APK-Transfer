@@ -6031,7 +6031,7 @@
 .end method
 
 .method private addWordToItem0(Lcom/neverland/engbook/util/AlOneWord;Lcom/neverland/engbook/util/AlOnePage;ILcom/neverland/engbook/util/InternalConst$TAL_CALC_MODE;)Z
-    .locals 22
+    .locals 24
 
     .line 1
     move-object/from16 v9, p0
@@ -6045,7 +6045,7 @@
 
     iget-object v0, v10, Lcom/neverland/engbook/util/AlOneWord;->text:[C
     iget-object v1, v10, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
-    iget-object v3, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
+    iget-object v22, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
     iget v2, v10, Lcom/neverland/engbook/util/AlOneWord;->count:I
     invoke-static {v0, v1, v3, v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V
 
@@ -6589,7 +6589,7 @@
     :goto_5
     iget-object v0, v10, Lcom/neverland/engbook/util/AlOneWord;->text:[C
     iget-object v1, v10, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
-    iget-object v3, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
+    iget-object v22, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
     iget v2, v10, Lcom/neverland/engbook/util/AlOneWord;->count:I
     invoke-static {v0, v1, v3, v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V
 
@@ -7857,7 +7857,7 @@
     :goto_a
     iget-object v2, v10, Lcom/neverland/engbook/util/AlOneWord;->text:[C
     iget-object v3, v10, Lcom/neverland/engbook/util/AlOneWord;->hyph:[B
-    iget-object v5, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
+    iget-object v22, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
     iget v4, v10, Lcom/neverland/engbook/util/AlOneWord;->count:I
     invoke-static {v2, v3, v5, v4}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V
 
