@@ -402,6 +402,52 @@ jobs:
             exit 1
           fi
 
+          # Open a generated long text book and exercise repeated page turns.
+          # This specifically guards against the earlier reproducible exit after ~7 pages.
+          python3 - <<'PY'
+          from pathlib import Path
+          paragraph = (
+              "Mixed-script page-turn regression fixture: ABC123 ภาษาไทย "
+              "ข้อความทดสอบสำหรับตรวจการจัดหน้าและช่องว่างหลังเครื่องหมาย "
+              '"ข้อความ"ไทย และ 123ไทย. '
+          ) * 5
+          Path("dist/page-turn-fixture.txt").write_text(
+              "\n\n".join(f"Paragraph {i}: {paragraph}" for i in range(700)),
+              encoding="utf-8",
+          )
+          PY
+          adb shell mkdir -p /sdcard/Download
+          adb push dist/page-turn-fixture.txt /sdcard/Download/page-turn-fixture.txt
+          adb shell pm grant "$APP_ID" android.permission.READ_EXTERNAL_STORAGE || true
+          adb shell am start -W -a android.intent.action.VIEW \
+            -d file:///sdcard/Download/page-turn-fixture.txt \
+            -t text/plain -p "$APP_ID" | tee dist/page-turn-open.txt
+          sleep 5
+          if ! adb shell pidof "$APP_ID" >/dev/null; then
+            echo "Publisher process exited while opening the page-turn fixture."
+            adb logcat -d -v threadtime -s AndroidRuntime:E > dist/page-turn-logcat.txt
+            exit 1
+          fi
+          for page in $(seq 1 30); do
+            adb shell input keyevent 92
+            sleep 0.25
+            if ! adb shell pidof "$APP_ID" >/dev/null; then
+              echo "Publisher process exited during forward page turn $page."
+              adb logcat -d -v threadtime -s AndroidRuntime:E > dist/page-turn-logcat.txt
+              exit 1
+            fi
+          done
+          for page in $(seq 1 10); do
+            adb shell input keyevent 93
+            sleep 0.2
+            if ! adb shell pidof "$APP_ID" >/dev/null; then
+              echo "Publisher process exited during backward page turn $page."
+              adb logcat -d -v threadtime -s AndroidRuntime:E > dist/page-turn-logcat.txt
+              exit 1
+            fi
+          done
+          adb logcat -d -v threadtime -s AndroidRuntime:E > dist/page-turn-logcat.txt
+          echo "PAGE_TURN_SMOKE=PASS (30 forward, 10 backward)"
           adb shell dumpsys activity activities | tee dist/emulator-activities.txt
           if ! grep -F "$APP_ID/" dist/emulator-activities.txt; then
             echo "Publisher launcher activity did not become active."
@@ -612,6 +658,9 @@ jobs:
             dist/publisher-pid-after-styles-tap.txt
             dist/emulator-ui-before-styles.xml
             dist/emulator-ui-style-controls.xml
+            dist/page-turn-fixture.txt
+            dist/page-turn-open.txt
+            dist/page-turn-logcat.txt
             dist/strong-section-expanded.txt
             dist/em-section-expanded.txt
           if-no-files-found: ignore
