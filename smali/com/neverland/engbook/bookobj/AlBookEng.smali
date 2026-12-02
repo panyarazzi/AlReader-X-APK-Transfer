@@ -7020,7 +7020,9 @@
 
     .line 453
     .line 454
-    if-ne v2, v6, :cond_11
+    # Keep the marker comparison in a dedicated integral register.
+    const/16 v23, 0x42
+    if-ne v2, v23, :cond_11
 
     .line 455
     .line 456
