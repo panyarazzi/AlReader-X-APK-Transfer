@@ -9,6 +9,12 @@ start = book.index(".method private addWordToItem0")
 end = book.index(".end method", start)
 method = book[start:end]
 assert method.count("ThaiWordBreaks;->apply([C[B[BI)V") == 3
+# Each call must pass the actual mixedGap array, not an unrelated live register.
+assert method.count("iget-object v3, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B") == 2
+assert method.count("invoke-static {v0, v1, v3, v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V") == 2
+assert method.count("iget-object v5, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B") == 1
+assert method.count("invoke-static {v2, v3, v5, v4}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V") == 1
+assert "iget-object v22, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B" not in method
 assert "ThaiWordBreaks;->isSafeBreak([CI)Z" in method
 start = book.index(".method private prepareColumn")
 end = book.index(".end method", start)
