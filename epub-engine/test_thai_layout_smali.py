@@ -46,7 +46,7 @@ assert "const/16 v2, 0x20" in add_space
 
 THAI = range(0x0E00, 0x0E80)
 OPENING = set('([{<«“‘「『【〔〈《〖〘〚')
-QUOTES = set('"\\'')
+QUOTES = {'"', "'"}
 def is_thai(ch):
     return ord(ch) in THAI
 
