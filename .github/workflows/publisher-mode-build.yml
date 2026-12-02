@@ -5,6 +5,7 @@ on:
     branches:
       - feature/publisher-mode-rebased-1.33
       - feature/thai-typography
+      - feature/thai-mixed-script-spacing
     paths:
       - 'smali/**'
       - 'smali_classes*/**'
