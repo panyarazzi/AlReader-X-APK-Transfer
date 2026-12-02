@@ -16,6 +16,8 @@
 
 .field public final mixedGap:[B
 
+.field public mixedGapWidth:I
+
 .field public need_flags:Ljava/lang/Integer;
 
 .field public final pos:[I
