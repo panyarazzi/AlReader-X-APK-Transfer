@@ -43,9 +43,8 @@
 
     :apply_lock_done
 
-    # Add a visible synthetic separator before Thai when an English token or
-    # closing punctuation touches Thai without source whitespace. Marker 0x44
-    # uses the engine's normal-width spacing path; 0x42 remains Thai-only.
+    # Mark a visible synthetic separator before Thai in a dedicated side array.
+    # Keep hyph[] exclusively for the engine's legacy line-break markers.
     const/4 v0, 0x1
 
     :apply_mixed_scan
