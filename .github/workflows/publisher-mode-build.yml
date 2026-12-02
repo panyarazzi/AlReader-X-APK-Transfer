@@ -429,7 +429,7 @@ jobs:
             exit 1
           fi
           for page in $(seq 1 30); do
-            adb shell input keyevent 92
+            adb shell input keyevent 93
             sleep 0.25
             if ! adb shell pidof "$APP_ID" >/dev/null; then
               echo "Publisher process exited during forward page turn $page."
@@ -438,7 +438,7 @@ jobs:
             fi
           done
           for page in $(seq 1 10); do
-            adb shell input keyevent 93
+            adb shell input keyevent 92
             sleep 0.2
             if ! adb shell pidof "$APP_ID" >/dev/null; then
               echo "Publisher process exited during backward page turn $page."
