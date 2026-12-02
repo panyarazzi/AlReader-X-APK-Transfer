@@ -521,7 +521,7 @@
 .end method
 
 .method private static isMixedScriptBoundary([CI)Z
-    .locals 5
+    .locals 6
 
     if-lez p1, :mixed_boundary_no
     aget-char v0, p0, p1
@@ -535,42 +535,22 @@
     move-result v3
     if-nez v3, :mixed_boundary_no
 
-    # ASCII Latin letters and digits are the English-token boundary case.
-    const/16 v3, 0x41
-    if-lt v2, v3, :mixed_check_lower
-    const/16 v3, 0x5a
-    if-gt v2, v3, :mixed_check_lower
-    goto :mixed_boundary_yes
-
-    :mixed_check_lower
-    const/16 v3, 0x61
-    if-lt v2, v3, :mixed_check_digit
-    const/16 v3, 0x7a
-    if-gt v2, v3, :mixed_check_digit
-    goto :mixed_boundary_yes
-
-    :mixed_check_digit
-    const/16 v3, 0x30
-    if-lt v2, v3, :mixed_check_closer
-    const/16 v3, 0x39
-    if-gt v2, v3, :mixed_check_closer
-    goto :mixed_boundary_yes
-
-    :mixed_check_closer
-    invoke-static {v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isClosingPunctuation(C)Z
+    # A non-Thai letter or digit immediately before Thai ends a token.
+    invoke-static {v2}, Ljava/lang/Character;->isLetterOrDigit(C)Z
     move-result v3
-    if-eqz v3, :mixed_boundary_no
+    if-eqz v3, :mixed_check_quote
+    goto :mixed_boundary_yes
 
-    # ASCII quote marks are ambiguous: treat them as closing only when
-    # they follow actual content, not whitespace or an opening delimiter.
+    # ASCII apostrophe and double quote are closing marks only when
+    # preceded by content. This avoids adding a gap after an opening quote.
+    :mixed_check_quote
     const/16 v3, 0x22
     if-ne v2, v3, :mixed_check_apostrophe
-    goto :mixed_check_quote_context
+    goto :mixed_quote_context
     :mixed_check_apostrophe
     const/16 v3, 0x27
-    if-ne v2, v3, :mixed_boundary_yes
-
-    :mixed_check_quote_context
+    if-ne v2, v3, :mixed_check_opening
+    :mixed_quote_context
     const/4 v3, 0x2
     if-lt p1, v3, :mixed_boundary_no
     add-int/lit8 v3, p1, -0x2
@@ -581,6 +561,23 @@
     invoke-static {v4}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isOpeningPunctuation(C)Z
     move-result v3
     if-nez v3, :mixed_boundary_no
+    goto :mixed_boundary_yes
+
+    # Never add a gap after an opening delimiter.
+    :mixed_check_opening
+    invoke-static {v2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isOpeningPunctuation(C)Z
+    move-result v3
+    if-nez v3, :mixed_boundary_no
+
+    # Cover punctuation and symbols beyond the original hard-coded list:
+    # Unicode punctuation (20..24), symbols (25..28), and quote categories
+    # (29..30). Whitespace and combining marks do not qualify.
+    invoke-static {v2}, Ljava/lang/Character;->getType(C)I
+    move-result v3
+    const/16 v4, 0x14
+    if-lt v3, v4, :mixed_boundary_no
+    const/16 v4, 0x1e
+    if-gt v3, v4, :mixed_boundary_no
 
     :mixed_boundary_yes
     const/4 v0, 0x1

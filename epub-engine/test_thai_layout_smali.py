@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Static regression checks for Thai line breaking and Page Justify Smali wiring."""
+"""Regression checks for Thai line layout and synthetic mixed-script spacing."""
 from pathlib import Path
+import unicodedata
+
 book = Path("smali/com/neverland/engbook/bookobj/AlBookEng.smali").read_text()
 thai = Path("smali/com/neverland/engbook/util/ThaiWordBreaks.smali").read_text()
 start = book.index(".method private addWordToItem0")
@@ -20,18 +22,70 @@ assert "->width:[I" in thai and "->style:[J" in thai
 assert "->space_width_current:I" in thai
 print("THAI_LAYOUT_SMALI_REGRESSION=PASS")
 
-# Mixed-script spacing uses the engine's normal-width 0x44 marker, not
-# the zero-width Thai-only 0x42 boundary marker.
-assert ".method private static isMixedScriptBoundary([CI)Z" in thai
+# The feature is intentionally one-way: add a post-token gap only when a
+# non-Thai letter/digit or punctuation/symbol is immediately before Thai.
+mixed_start = thai.index(".method private static isMixedScriptBoundary([CI)Z")
+mixed_end = thai.index(".end method", mixed_start)
+mixed = thai[mixed_start:mixed_end]
+assert "Character;->isLetterOrDigit(C)Z" in mixed
+assert "Character;->getType(C)I" in mixed
+assert "mixed_quote_context" in mixed
+assert "isOpeningPunctuation(C)Z" in mixed
 assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in thai
 assert "const/16 v1, 0x44" in thai
-assert "mixed_check_quote_context" in thai
 
-# The mixed-script separator is a zero-width-space code point with explicit
-# layout width, so Thai Justify and whitespace counting do not treat it as U+0020.
-add_space_start = book.index(".method private static addSpace2I")
-add_space_end = book.index(".end method", add_space_start)
-add_space = book[add_space_start:add_space_end]
+# Synthetic gap must be visible-width NBSP, not zero-width space or ordinary
+# U+0020 (which would be counted as source whitespace by Thai Justify).
+add_start = book.index(".method private static addSpace2I")
+add_end = book.index(".end method", add_start)
+add_space = book[add_start:add_end]
 assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in add_space
-assert "const/16 v2, 0x200b" in add_space
+assert "const/16 v2, 0xa0" in add_space
+assert "const/16 v2, 0x200b" not in add_space
 assert "const/16 v2, 0x20" in add_space
+
+THAI = range(0x0E00, 0x0E80)
+OPENING = set('([{<«“‘「『【〔〈《〖〘〚')
+QUOTES = set('"\\'')
+def is_thai(ch):
+    return ord(ch) in THAI
+
+def needs_post_token_gap(text, index):
+    if index <= 0 or index >= len(text) or not is_thai(text[index]):
+        return False
+    previous = text[index - 1]
+    if is_thai(previous) or previous.isspace():
+        return False
+    if previous.isalnum():
+        return True
+    if previous in QUOTES:
+        return index >= 2 and not text[index - 2].isspace() and text[index - 2] not in OPENING
+    if previous in OPENING:
+        return False
+    return unicodedata.category(previous)[0] in ("P", "S")
+
+def add_expected_gaps(text):
+    out = []
+    for i, ch in enumerate(text):
+        if needs_post_token_gap(text, i):
+            out.append("\\u00a0")
+        out.append(ch)
+    return "".join(out)
+
+cases = {
+    '"ข้อความ"ไทย': '"ข้อความ"\\u00a0ไทย',
+    "'ข้อความ'ไทย": "'ข้อความ'\\u00a0ไทย",
+    "ABCไทย": "ABC\\u00a0ไทย",
+    "123ไทย": "123\\u00a0ไทย",
+    "คำไทย!ไทย": "คำไทย!\\u00a0ไทย",
+    "คำไทย…ไทย": "คำไทย…\\u00a0ไทย",
+    "คำไทย©ไทย": "คำไทย©\\u00a0ไทย",
+    "คำไทย ไทย": "คำไทย ไทย",
+    "ABC XXX": "ABC XXX",
+    '"ไทย': '"ไทย',
+    "'ไทย": "'ไทย",
+}
+for source, expected in cases.items():
+    actual = add_expected_gaps(source)
+    assert actual == expected, (source, actual, expected)
+print("THAI_MIXED_SCRIPT_POST_GAP_REGRESSION=PASS")

@@ -4156,7 +4156,7 @@
     invoke-static {v1, v0}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isMixedScriptBoundary([CI)Z
     move-result v1
     if-eqz v1, :thai_space_keep_width
-    const/16 v2, 0x200b
+    const/16 v2, 0xa0
     goto :thai_space_store_char
 
     :thai_space_keep_width
