@@ -106,6 +106,32 @@ jobs:
             dist/AlReaderX-PublisherMode-1.33-test.apk | head -n 1 | tee dist/package-id.txt
           grep -Fq "name='com.panyarazzi.alreaderx.publisher'" dist/package-id.txt
 
+      - name: Capture exact DEX offsets for Thai word-layout verifier diagnosis
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/dex-inspect
+          unzip -p dist/AlReaderX-PublisherMode-1.33-test.apk classes.dex > dist/dex-inspect/classes.dex
+          "$ANDROID_HOME/build-tools/35.0.0/dexdump" -d -f dist/dex-inspect/classes.dex > dist/dex-inspect/classes-dexdump.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          dump = Path("dist/dex-inspect/classes-dexdump.txt").read_text(errors="replace")
+          marker = "name          : 'addWordToItem0'"
+          pos = dump.find(marker)
+          if pos < 0:
+              raise SystemExit("addWordToItem0 was not found in rebuilt DEX")
+          end = dump.find("\\n  name          :", pos + len(marker))
+          if end < 0:
+              end = len(dump)
+          method = dump[pos:end]
+          Path("dist/albookeng-addwordtoitem0-dexdump.txt").write_text(method)
+          offsets = [line for line in method.splitlines() if re.match(r"\\s*[0-9a-fA-F]{4,8}: ", line)]
+          print("\\n".join(offsets))
+          if not offsets:
+              raise SystemExit("DEX instruction offsets were not emitted")
+          PY
+
       - name: Prepare emulator smoke test script
         shell: bash
         run: |
@@ -622,6 +648,7 @@ jobs:
           fi
           grep -Fq 'ANDROID_THAI_BREAKITERATOR_FAILURES=0' \
             dist/android-thai-breakiterator-probe.txt
+            dist/albookeng-addwordtoitem0-dexdump.txt
 
           echo "Android Thai segmentation probe passed; starting APK smoke test."
           bash .github/scripts/publisher-emulator-smoke-test.sh
