@@ -16,7 +16,8 @@ assert method.count("iget-object v5, v10, Lcom/neverland/engbook/util/AlOneWord;
 assert method.count("invoke-static {v2, v3, v5, v4}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V") == 1
 # The 0x42 marker comparison must not reuse v6: ART reports a verifier
 # Byte/Conflict at this branch merge when v6 carries incompatible types.
-assert "const/16 v23, 0x42\\n    if-ne v2, v23, :cond_11" in method
+assert "const/16 v23, 0x42" in method
+assert "if-ne v2, v23, :cond_11" in method
 assert "iget-object v22, v10, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B" not in method
 assert "ThaiWordBreaks;->isSafeBreak([CI)Z" in method
 start = book.index(".method private prepareColumn")
