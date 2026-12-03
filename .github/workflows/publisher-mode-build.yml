@@ -647,7 +647,7 @@ jobs:
             exit "$PROBE_STATUS"
           fi
           grep -Fq 'ANDROID_THAI_BREAKITERATOR_FAILURES=0' \
-            dist/android-thai-breakiterator-probe.txt
+            dist/android-thai-breakiterator-probe.txt \
             dist/albookeng-addwordtoitem0-dexdump.txt
 
           echo "Android Thai segmentation probe passed; starting APK smoke test."
@@ -667,6 +667,7 @@ jobs:
             dist/emulator-boot*.log
             dist/emulator-boot-tail-*.txt
             dist/android-thai-breakiterator-probe.txt
+            dist/albookeng-addwordtoitem0-dexdump.txt
             dist/ci-memory-*.txt
             dist/android-memory-*.txt
             dist/android-logcat-*.txt
