@@ -7020,9 +7020,9 @@
 
     .line 453
     .line 454
-    # Keep the marker comparison in a dedicated integral register.
-    const/16 v23, 0x42
-    if-ne v2, v23, :cond_11
+    # v5 is an integral scratch register here; keep the marker in the low register range.
+    const/16 v5, 0x42
+    if-ne v2, v5, :cond_11
 
     .line 455
     .line 456
