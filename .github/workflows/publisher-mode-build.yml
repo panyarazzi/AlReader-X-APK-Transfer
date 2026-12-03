@@ -121,13 +121,13 @@ jobs:
           pos = dump.find(marker)
           if pos < 0:
               raise SystemExit("addWordToItem0 was not found in rebuilt DEX")
-          end = dump.find("\\n  name          :", pos + len(marker))
+          end = dump.find("\n  name          :", pos + len(marker))
           if end < 0:
               end = len(dump)
           method = dump[pos:end]
           Path("dist/albookeng-addwordtoitem0-dexdump.txt").write_text(method)
-          offsets = [line for line in method.splitlines() if re.match(r"\\s*[0-9a-fA-F]{4,8}: ", line)]
-          print("\\n".join(offsets))
+          offsets = [line for line in method.splitlines() if re.match(r"\s*[0-9a-fA-F]{4,8}: ", line)]
+          print("\n".join(offsets))
           if not offsets:
               raise SystemExit("DEX instruction offsets were not emitted")
           PY
