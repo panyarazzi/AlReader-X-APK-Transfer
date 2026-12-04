@@ -7,14 +7,14 @@
 .method public static apply([C[B[BI)V
     .locals 8
 
-    if-lez p2, :apply_done
+    if-lez p3, :apply_done
 
     # Clear the dedicated mixed-script flags because AlOneWord instances are reused.
     const/4 v0, 0x0
     const/4 v1, 0x0
     :apply_mixed_clear
-    if-ge v0, p2, :apply_mixed_clear_done
-    aput-byte v1, p3, v0
+    if-ge v0, p3, :apply_mixed_clear_done
+    aput-byte v1, p2, v0
     add-int/lit8 v0, v0, 0x1
     goto :apply_mixed_clear
     :apply_mixed_clear_done
@@ -24,7 +24,7 @@
     const/4 v0, 0x1
 
     :apply_lock_scan
-    if-ge v0, p2, :apply_lock_done
+    if-ge v0, p3, :apply_lock_done
     add-int/lit8 v1, v0, -0x1
     aget-char v2, p0, v1
     aget-char v3, p0, v0
@@ -48,12 +48,12 @@
     const/4 v0, 0x1
 
     :apply_mixed_scan
-    if-ge v0, p2, :apply_mixed_done
+    if-ge v0, p3, :apply_mixed_done
     invoke-static {p0, v0}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isMixedScriptBoundary([CI)Z
     move-result v1
     if-eqz v1, :apply_mixed_next
     const/4 v1, 0x1
-    aput-byte v1, p3, v0
+    aput-byte v1, p2, v0
 
     :apply_mixed_next
     add-int/lit8 v0, v0, 0x1
@@ -63,7 +63,7 @@
     const/4 v0, 0x0
 
     :apply_scan
-    if-ge v0, p2, :apply_done
+    if-ge v0, p3, :apply_done
     aget-char v1, p0, v0
     invoke-static {v1}, Lcom/neverland/engbook/util/ThaiWordBreaks;->isThai(C)Z
     move-result v1
@@ -80,7 +80,7 @@
 
     new-instance v1, Ljava/lang/String;
     const/4 v2, 0x0
-    invoke-direct {v1, p0, v2, p2}, Ljava/lang/String;-><init>([CII)V
+    invoke-direct {v1, p0, v2, p3}, Ljava/lang/String;-><init>([CII)V
     invoke-virtual {v0, v1}, Ljava/text/BreakIterator;->setText(Ljava/lang/String;)V
     invoke-virtual {v0}, Ljava/text/BreakIterator;->first()I
     move-result v1
@@ -91,7 +91,7 @@
     const/4 v2, -0x1
     if-eq v1, v2, :apply_done
     if-lez v1, :apply_next
-    if-lt v1, p2, :apply_candidate
+    if-lt v1, p3, :apply_candidate
     goto :apply_next
 
     :apply_candidate
