@@ -50,6 +50,15 @@ assert "const/16 v1, 0x15" in opening and "const/16 v1, 0x1d" in opening
 assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in thai
 assert "const/16 v1, 0x44" not in thai
 assert "apply([C[B[BI)V" in thai
+apply_start = thai.index(".method public static apply([C[B[BI)V")
+apply_end = thai.index(".end method", apply_start)
+apply_method = thai[apply_start:apply_end]
+# Descriptor order is char[], hyph[], mixedGap[], length. ART must see p3
+# as the integer length and p2 as the byte[] side channel throughout apply().
+assert "if-lez p3, :apply_done" in apply_method
+assert "aput-byte v1, p2, v0" in apply_method
+assert "if-lez p2, :apply_done" not in apply_method
+assert "aput-byte v1, p3, v0" not in apply_method
 
 # Synthetic gap must be visible-width NBSP, not zero-width space or ordinary
 # U+0020 (which would be counted as source whitespace by Thai Justify).
