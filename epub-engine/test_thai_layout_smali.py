@@ -50,6 +50,12 @@ assert "const/16 v1, 0x15" in opening and "const/16 v1, 0x1d" in opening
 assert "ThaiWordBreaks;->isMixedScriptBoundary([CI)Z" in thai
 assert "const/16 v1, 0x44" not in thai
 assert "apply([C[B[BI)V" in thai
+assert ".method public static apply([C[BI)V" in thai
+legacy_start = thai.index(".method public static apply([C[BI)V")
+legacy_end = thai.index(".end method", legacy_start)
+legacy_apply = thai[legacy_start:legacy_end]
+assert "new-array v0, p2, [B" in legacy_apply
+assert "invoke-static {p0, p1, v0, p2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V" in legacy_apply
 apply_start = thai.index(".method public static apply([C[B[BI)V")
 apply_end = thai.index(".end method", apply_start)
 apply_method = thai[apply_start:apply_end]
