@@ -7114,8 +7114,8 @@
 
     .line 495
     .line 496
-    const/16 v22, 0x2d
-    if-ne v3, v22, :cond_13
+    const/16 v4, 0x2d
+    if-ne v3, v4, :cond_13
 
     .line 497
     .line 498
@@ -8083,8 +8083,8 @@
 
     .line 939
     .line 940
-    const/16 v22, 0x2d
-    if-eq v3, v22, :cond_29
+    const/16 v4, 0x2d
+    if-eq v3, v4, :cond_29
 
     .line 941
     .line 942
