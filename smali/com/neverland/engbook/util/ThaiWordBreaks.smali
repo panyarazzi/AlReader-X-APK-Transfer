@@ -4,6 +4,20 @@
 
 # Add dictionary word boundaries as native CJK-style break markers.
 # 0x42 is consumed by the existing AlBookEng line-break path.
+# Preserve the original two-array ABI used by AlHyph.getHyph().
+# That call site has no mixedGap side channel; use a temporary array while
+# retaining dictionary-approved Thai break markers in the supplied hyph array.
+.method public static apply([C[BI)V
+    .locals 1
+
+    if-lez p2, :apply_legacy_done
+    new-array v0, p2, [B
+    invoke-static {p0, p1, v0, p2}, Lcom/neverland/engbook/util/ThaiWordBreaks;->apply([C[B[BI)V
+
+    :apply_legacy_done
+    return-void
+.end method
+
 .method public static apply([C[B[BI)V
     .locals 8
 
