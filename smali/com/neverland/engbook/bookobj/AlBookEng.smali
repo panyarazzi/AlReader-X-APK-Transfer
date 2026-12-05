@@ -6026,6 +6026,15 @@
 
     .line 146
     .line 147
+    # Consume a marker exactly at the copied chunk's end; the loop above
+    # only handles markers strictly inside the copied range.
+    iget v0, p1, Lcom/neverland/engbook/util/AlOneWord;->count:I
+    if-ge p2, v0, :cond_8
+    iget-object v0, p1, Lcom/neverland/engbook/util/AlOneWord;->mixedGap:[B
+    aget-byte v0, v0, p2
+    if-eqz v0, :cond_8
+    invoke-static {p0, p1, p2}, Lcom/neverland/engbook/bookobj/AlBookEng;->addMixedSpaceAtBoundary(Lcom/neverland/engbook/util/AlOneItem;Lcom/neverland/engbook/util/AlOneWord;I)V
+
     :cond_8
     return-void
 .end method

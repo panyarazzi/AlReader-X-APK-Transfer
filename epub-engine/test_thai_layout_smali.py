@@ -81,6 +81,15 @@ assert "addMixedSpaceAtBoundary(Lcom/neverland/engbook/util/AlOneItem;" in book
 assert "apply([C[B[BI)V" in book
 assert "const/16 v2, 0x20" in add_space
 
+# Also consume a mixed-gap marker when it lands at the copied chunk's end.
+copy_start = book.index(".method private static addWord2I")
+copy_end = book.index(".end method", copy_start)
+copy_method = book[copy_start:copy_end]
+assert "if-ge v2, p2, :thai_word_space_skip" in copy_method
+assert "if-ge p2, v0, :cond_8" in copy_method
+assert "aget-byte v0, v0, p2" in copy_method
+assert "addMixedSpaceAtBoundary(Lcom/neverland/engbook/util/AlOneItem;" in copy_method
+
 THAI = range(0x0E00, 0x0E80)
 OPENING = set('([{<«“‘「『【〔〈《〖〘〚')
 QUOTES = {'"', "'"}
